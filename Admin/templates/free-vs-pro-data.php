@@ -643,7 +643,7 @@ return array(
 		),
 		array(
 			'cat'  => 'platform',
-			'name' => __( 'Login & register forms', 'jobus' ),
+			'name' => __( 'Login form', 'jobus' ),
 			'desc' => __( 'Frontend sign-in, custom redirects, and optional demo credentials for sales sites.', 'jobus' ),
 			'free' => true,
 			'pro'  => true,

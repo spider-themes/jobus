@@ -1,3 +1,9 @@
+= Unreleased =
+Improved: Enforced Pro/Trial and Jobi theme access gating along with Candidate/Company module checks across the registration block, template, backend handlers, and default page creation.
+Improved: Added email validation, required terms/privacy agreement with policy link, and logged-in user handling to the frontend registration form.
+Fixed: Prevented open redirects on registration by validating custom redirect URLs and defaulting redirects to the user dashboard.
+Updated: Clarified Free vs Pro comparison table to separate Login form (Free) from Candidate & Employer registration.
+
 = 1.15.0 (11 November 2026) =
 New: Added a Candidate Skills filter widget option for candidate archive sidebars.
 New: Redesigned the Demo Sandbox login picker with Employer/Candidate role cards that show usernames and highlight the selected account.

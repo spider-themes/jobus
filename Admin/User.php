@@ -99,86 +99,86 @@ class User {
 	}
 
 	public function candidate_registration(): void {
-		if ( ! empty( $_POST['register_candidate_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['register_candidate_nonce'] ) ), 'register_candidate_action' ) ) {
-
-			// Get form data
-			$candidate_username         = ! empty( $_POST['candidate_username'] ) ? sanitize_user( wp_unslash( $_POST['candidate_username'] ) ) : '';
-			$candidate_email            = ! empty( $_POST['candidate_email'] ) ? sanitize_email( wp_unslash( $_POST['candidate_email'] ) ) : '';
-			$candidate_password         = ! empty( $_POST['candidate_pass'] ) ? sanitize_text_field( wp_unslash( $_POST['candidate_pass'] ) ) : '';
-			$candidate_confirm_password = ! empty( $_POST['candidate_confirm_pass'] ) ? sanitize_text_field( wp_unslash( $_POST['candidate_confirm_pass'] ) ) : '';
-			$redirect_url               = ! empty( $_POST['redirect_url'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_url'] ) ) : '';
-
-			if ( $candidate_password !== $candidate_confirm_password ) {
-				$this->redirect_with_error( esc_html__( 'Passwords do not match', 'jobus' ), 'candidate' );
-			}
-
-			if ( username_exists( $candidate_username ) || email_exists( $candidate_email ) ) {
-				$this->redirect_with_error( esc_html__( 'Username or email already exists', 'jobus' ), 'candidate' );
-			}
-
-			$user_data = [
-				'user_login' => $candidate_username,
-				'user_pass'  => $candidate_password,
-				'user_email' => $candidate_email,
-				'role'       => 'jobus_candidate', // Force safe role
-			];
-
-			$candidate_id = wp_insert_user( $user_data );
-			if ( is_wp_error( $candidate_id ) ) {
-				$this->redirect_with_error( esc_html__( 'Candidate registration failed: ', 'jobus' ) . esc_html( $candidate_id->get_error_message() ), 'candidate' );
-			}
-
-			wp_set_current_user( $candidate_id );
-			wp_signon( [ 'user_login' => $candidate_username, 'user_password' => $candidate_password ], false );
-			do_action( 'wp_login', $candidate_username, new \WP_User( $candidate_id ) );
-
-			// Redirect to custom URL if provided, otherwise to home
-			$final_redirect = ! empty( $redirect_url ) ? $redirect_url : home_url();
-			wp_redirect( esc_url( $final_redirect ) );
-			exit;
-		}
+		$this->process_post_registration( 'candidate' );
 	}
 
 	public function employer_registration(): void {
-		if ( ! empty( $_POST['register_employer_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['register_employer_nonce'] ) ), 'register_employer_action' ) ) {
+		$this->process_post_registration( 'employer' );
+	}
 
-			// Get form data
-			$employer_username         = ! empty( $_POST['employer_username'] ) ? sanitize_user( wp_unslash( $_POST['employer_username'] ) ) : '';
-			$employer_email            = ! empty( $_POST['employer_email'] ) ? sanitize_email( wp_unslash( $_POST['employer_email'] ) ) : '';
-			$employer_password         = ! empty( $_POST['employer_pass'] ) ? sanitize_text_field( wp_unslash( $_POST['employer_pass'] ) ) : '';
-			$employer_confirm_password = ! empty( $_POST['employer_confirm_pass'] ) ? sanitize_text_field( wp_unslash( $_POST['employer_confirm_pass'] ) ) : '';
-			$redirect_url              = ! empty( $_POST['redirect_url'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_url'] ) ) : '';
+	/**
+	 * Process candidate or employer registration via admin-post fallback.
+	 *
+	 * @param string $type Registration type ('candidate' or 'employer').
+	 *
+	 * @return void
+	 */
+	private function process_post_registration( string $type ): void {
+		$is_candidate = ( 'candidate' === $type );
+		$nonce_field  = $is_candidate ? 'register_candidate_nonce' : 'register_employer_nonce';
+		$nonce_action = $is_candidate ? 'register_candidate_action' : 'register_employer_action';
+		$prefix       = $is_candidate ? 'candidate' : 'employer';
+		$role         = $is_candidate ? 'jobus_candidate' : 'jobus_employer';
+		$module_key   = $is_candidate ? 'enable_candidate' : 'enable_company';
 
-			if ( $employer_password !== $employer_confirm_password ) {
-				$this->redirect_with_error( esc_html__( 'Passwords do not match', 'jobus' ), 'employer' );
-			}
-
-			if ( username_exists( $employer_username ) || email_exists( $employer_email ) ) {
-				$this->redirect_with_error( esc_html__( 'Username or email already exists', 'jobus' ), 'employer' );
-			}
-
-			$user_data = [
-				'user_login' => $employer_username,
-				'user_pass'  => $employer_password,
-				'user_email' => $employer_email,
-				'role'       => 'jobus_employer', // Force safe role
-			];
-
-			$employer_id = wp_insert_user( $user_data );
-
-			if ( is_wp_error( $employer_id ) ) {
-				$this->redirect_with_error( esc_html__( 'Employer registration failed: ', 'jobus' ) . esc_html( $employer_id->get_error_message() ), 'employer' );
-			}
-
-			wp_set_current_user( $employer_id );
-			wp_signon( [ 'user_login' => $employer_username, 'user_password' => $employer_password ], false );
-			do_action( 'wp_login', $employer_username, new \WP_User( $employer_id ) );
-
-			// Redirect to custom URL if provided, otherwise to home
-			$final_redirect = ! empty( $redirect_url ) ? $redirect_url : home_url();
-			wp_redirect( esc_url( $final_redirect ) );
-			exit;
+		if ( empty( $_POST[ $nonce_field ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ) ), $nonce_action ) ) {
+			return;
 		}
+
+		if ( is_user_logged_in() ) {
+			$this->redirect_with_error( esc_html__( 'You are already logged in.', 'jobus' ), $type );
+		}
+
+		if ( function_exists( 'jobus_unlock_themes' ) && ! jobus_unlock_themes( 'jobi', 'jobi-child' ) ) {
+			$this->redirect_with_error( esc_html__( 'Registration is only available in Jobus Pro or Jobi theme.', 'jobus' ), $type );
+		}
+
+		if ( function_exists( 'jobus_opt' ) && ! jobus_opt( $module_key, true ) ) {
+			$this->redirect_with_error( esc_html__( 'Registration for this account type is currently disabled.', 'jobus' ), $type );
+		}
+
+		// Get form data
+		$username         = ! empty( $_POST[ "{$prefix}_username" ] ) ? sanitize_user( wp_unslash( $_POST[ "{$prefix}_username" ] ) ) : '';
+		$email            = ! empty( $_POST[ "{$prefix}_email" ] ) ? sanitize_email( wp_unslash( $_POST[ "{$prefix}_email" ] ) ) : '';
+		$password         = ! empty( $_POST[ "{$prefix}_pass" ] ) ? sanitize_text_field( wp_unslash( $_POST[ "{$prefix}_pass" ] ) ) : '';
+		$confirm_password = ! empty( $_POST[ "{$prefix}_confirm_pass" ] ) ? sanitize_text_field( wp_unslash( $_POST[ "{$prefix}_confirm_pass" ] ) ) : '';
+		$redirect_url     = ! empty( $_POST['redirect_url'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_url'] ) ) : '';
+
+		if ( empty( $username ) || empty( $email ) || empty( $password ) ) {
+			$this->redirect_with_error( esc_html__( 'Please fill in all required fields.', 'jobus' ), $type );
+		}
+
+		if ( ! is_email( $email ) ) {
+			$this->redirect_with_error( esc_html__( 'Please enter a valid email address.', 'jobus' ), $type );
+		}
+
+		if ( $password !== $confirm_password ) {
+			$this->redirect_with_error( esc_html__( 'Passwords do not match', 'jobus' ), $type );
+		}
+
+		if ( username_exists( $username ) || email_exists( $email ) ) {
+			$this->redirect_with_error( esc_html__( 'Username or email already exists', 'jobus' ), $type );
+		}
+
+		$user_id = wp_insert_user( [
+			'user_login' => $username,
+			'user_pass'  => $password,
+			'user_email' => $email,
+			'role'       => $role, // Force safe role
+		] );
+
+		if ( is_wp_error( $user_id ) ) {
+			$this->redirect_with_error( esc_html( $user_id->get_error_message() ), $type );
+		}
+
+		wp_set_current_user( $user_id );
+		wp_signon( [ 'user_login' => $username, 'user_password' => $password ], is_ssl() );
+		do_action( 'wp_login', $username, new \WP_User( $user_id ) );
+
+		$default_redirect = \jobus\includes\Frontend\Dashboard::get_dashboard_page_url( $role );
+		$final_redirect   = ! empty( $redirect_url ) ? wp_validate_redirect( $redirect_url, $default_redirect ) : $default_redirect;
+		wp_safe_redirect( $final_redirect );
+		exit;
 	}
 
 	/**

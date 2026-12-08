@@ -69,6 +69,10 @@ class Lifecycle {
 		$enable_candidate = ! isset( $options['enable_candidate'] ) || $options['enable_candidate'];
 		$enable_company   = ! isset( $options['enable_company'] ) || $options['enable_company'];
 
+		$current_theme       = strtolower( get_template() );
+		$is_jobi_theme       = in_array( $current_theme, [ 'jobi', 'jobi-child' ], true );
+		$has_register_access = $is_jobi_theme || ( function_exists( 'jobus_is_premium' ) && jobus_is_premium() );
+
 		$pages_to_create = [
 			'job_archive' => [
 				'title'   => esc_html__( 'Job Archive', 'jobus' ),
@@ -80,12 +84,15 @@ class Lifecycle {
 				'slug'    => 'jobus-dashboard',
 				'content' => '[jobus_dashboard]',
 			],
-			'register'    => [
+		];
+
+		if ( $has_register_access && ( $enable_candidate || $enable_company ) ) {
+			$pages_to_create['register'] = [
 				'title'   => esc_html__( 'Register Form', 'jobus' ),
 				'slug'    => 'jobus-register',
 				'content' => '<!-- wp:jobus/register-form /-->',
-			],
-		];
+			];
+		}
 
 		if ( $enable_candidate ) {
 			$pages_to_create['candidate_archive'] = [

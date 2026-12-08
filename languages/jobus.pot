@@ -7750,3 +7750,38 @@ msgstr ""
 #: Admin/templates/free-vs-pro.php
 msgid "Keep 100% of Your Data"
 msgstr ""
+
+#: includes/Classes/Ajax/Auth_Contact_Ajax.php
+#: Admin/User.php
+msgid "Registration is only available in Jobus Pro or Jobi theme."
+msgstr ""
+
+#: includes/Classes/Ajax/Auth_Contact_Ajax.php
+#: Admin/User.php
+msgid "Registration for this account type is currently disabled."
+msgstr ""
+
+#: includes/Classes/Ajax/Auth_Contact_Ajax.php
+#: Admin/User.php
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: templates/register-form/register.php
+msgid "Enter Your Name"
+msgstr ""
+
+#: templates/register-form/register.php
+msgid "Enter Your Email"
+msgstr ""
+
+#: templates/register-form/register.php
+msgid "Enter Your Password"
+msgstr ""
+
+#: templates/register-form/register.php
+msgid "Enter Your Confirm Password"
+msgstr ""
+
+#: Admin/templates/free-vs-pro-data.php
+msgid "Login form"
+msgstr ""

@@ -88,11 +88,11 @@ class Blocks {
 		}
 
 		// Register a block with a render callback
-		if ( jobus_unlock_themes( 'jobi', 'jobi-child' )  ) {
-		$this->register_block( 'register-form', array(
-			'render_callback' => [ $this, 'register_form_block_render' ],
-		));
-	}
+		if ( jobus_unlock_themes( 'jobi', 'jobi-child' ) && ( $enable_candidate || $enable_company ) ) {
+			$this->register_block( 'register-form', array(
+				'render_callback' => [ $this, 'register_form_block_render' ],
+			) );
+		}
 	}
 
 	/**
@@ -104,9 +104,13 @@ class Blocks {
 	 * @return bool|string Rendered block content.
 	 */
 	public function register_form_block_render( array $attributes, string $content ): bool|string {
+		if ( function_exists( 'jobus_unlock_themes' ) && ! jobus_unlock_themes( 'jobi', 'jobi-child' ) ) {
+			return '';
+		}
+
 		// Prepare template variables
 		$nonce = wp_create_nonce( 'jobus_register_form_nonce' );
-		$args = array_merge( $attributes, [ 'nonce' => $nonce ] );
+		$args  = array_merge( $attributes, [ 'nonce' => $nonce ] );
 
 		// Load register form template with theme override support
 		return \jobus\includes\Frontend\Template_Loader::get_template_part( 'register-form/register', $args );
