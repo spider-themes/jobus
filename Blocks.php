@@ -101,9 +101,9 @@ class Blocks {
 	 * @param array  $attributes Block attributes.
 	 * @param string $content    Block content.
 	 *
-	 * @return bool|string Rendered block content.
+	 * @return string Rendered block content.
 	 */
-	public function register_form_block_render( array $attributes, string $content ): bool|string {
+	public function register_form_block_render( array $attributes, string $content ): string {
 		if ( function_exists( 'jobus_unlock_themes' ) && ! jobus_unlock_themes( 'jobi', 'jobi-child' ) ) {
 			return '';
 		}

@@ -100,7 +100,7 @@ if ( ! function_exists( 'jobus_job_archive_query' ) ) {
  * @return int|string The job count or a link to the company's jobs.
  */
 if ( ! function_exists( 'jobus_get_selected_company_count' ) ) {
-    function jobus_get_selected_company_count( $company_id, $link = true ): int|string {
+    function jobus_get_selected_company_count( $company_id, $link = true ) {
         $transient_key = 'jobus_company_job_data_' . $company_id;
         $cached_data   = get_transient( $transient_key );
 
@@ -273,7 +273,7 @@ function jobus_count_post_views( int $post_id, string $type = 'job' ): void {
  *
  * @return array Status information about the saved post.
  */
-function jobus_get_save_status( int|string $post_id = '', string $meta_key = 'jobus_saved_jobs' ): array {
+function jobus_get_save_status( $post_id = '', string $meta_key = 'jobus_saved_jobs' ): array {
     if ( ! $post_id ) {
         $post_id = get_the_ID();
     }
