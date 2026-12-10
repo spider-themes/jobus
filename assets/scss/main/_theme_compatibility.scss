@@ -19,6 +19,17 @@
   max-width: 100% !important;
 }
 
+// Block theme compatibility when archive shortcodes are rendered inside constrained containers.
+.is-layout-constrained > .jbs-job-listing-three,
+.is-layout-constrained > .jbs-candidates-profile,
+.is-layout-constrained > .jbs-company-profiles,
+.entry-content > .jbs-job-listing-three,
+.entry-content > .jbs-candidates-profile,
+.entry-content > .jbs-company-profiles {
+  max-width: 100% !important;
+  width: 100%;
+}
+
 .jbs-job-details {
   max-width: 100% !important;
   background-color: var(--body_bg);

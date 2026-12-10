@@ -325,6 +325,13 @@ final class Jobus {
 	 * @return void
 	 */
 	public function init_plugin(): void {
+		// Flush rewrite rules after CPTs and dashboard endpoints are registered on init.
+		if ( get_option( 'jobus_flush_rewrite_rules_flag' ) || ! get_option( 'jobus_dashboard_endpoints_flushed_v2' ) ) {
+			flush_rewrite_rules( false );
+			delete_option( 'jobus_flush_rewrite_rules_flag' );
+			update_option( 'jobus_dashboard_endpoints_flushed_v2', true );
+		}
+
 		/**
 		 * Action fired on WordPress init after Jobus core initialization.
 		 */
@@ -440,13 +447,6 @@ final class Jobus {
 
 		new \jobus\includes\Frontend\Dashboard();
 		new \jobus\includes\Frontend\Dashboard_Helper();
-
-		// Flush rewrite rules after CPTs and dashboard endpoints are registered.
-		if ( get_option( 'jobus_flush_rewrite_rules_flag' ) || ! get_option( 'jobus_dashboard_endpoints_flushed' ) ) {
-			flush_rewrite_rules( false );
-			delete_option( 'jobus_flush_rewrite_rules_flag' );
-			update_option( 'jobus_dashboard_endpoints_flushed', true );
-		}
 
 		// Elementor & Blocks
 		new \jobus\Blocks();

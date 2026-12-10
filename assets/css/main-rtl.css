@@ -30,7 +30,6 @@
 .jbs-candidates-profile-details .title {
   right: 25px;
   left: initial;
-  width: -moz-fit-content;
   width: fit-content;
 }
 
@@ -87,7 +86,6 @@
 }
 
 .jbs-candidate-profile-card.jbs-list-layout .jbs-candidate-skills {
-  width: -moz-max-content;
   width: max-content;
   right: 0;
   padding-right: 0;
