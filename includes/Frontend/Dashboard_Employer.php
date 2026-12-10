@@ -60,7 +60,11 @@ class Dashboard_Employer
 	public function __construct()
 	{
 		// Register endpoints for each dashboard section
-		add_action('init', [$this, 'register_dashboard_endpoints']);
+		if ( did_action( 'init' ) ) {
+			$this->register_dashboard_endpoints();
+		} else {
+			add_action( 'init', [ $this, 'register_dashboard_endpoints' ] );
+		}
 	}
 
 	/**
