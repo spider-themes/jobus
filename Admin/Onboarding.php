@@ -213,7 +213,7 @@ class Onboarding
 				'saveNonce' => wp_create_nonce('jobus_save_onboarding'),
 				'skipNonce' => wp_create_nonce('jobus_skip_onboarding'),
 				'dashboardUrl' => admin_url('edit.php?post_type=jobus_job'),
-				'settingsUrl' => admin_url('edit.php?post_type=jobus_job&page=jobus-settings'),
+				'settingsUrl' => $this->get_settings_url(),
 				'upgradeUrl' => $this->get_upgrade_url(),
 				'strings' => array(
 					'saving' => esc_html__('Saving...', 'jobus'),
@@ -277,7 +277,7 @@ class Onboarding
 				'saveNonce' => wp_create_nonce('jobus_save_onboarding'),
 				'skipNonce' => wp_create_nonce('jobus_skip_onboarding'),
 				'dashboardUrl' => admin_url('edit.php?post_type=jobus_job'),
-				'settingsUrl' => admin_url('edit.php?post_type=jobus_job&page=jobus-settings'),
+				'settingsUrl' => $this->get_settings_url(),
 				'upgradeUrl' => $upgrade_url,
 				'strings' => array(
 					'saving' => esc_html__('Saving...', 'jobus'),
@@ -637,7 +637,7 @@ class Onboarding
                                     <strong><?php esc_html_e('Advanced Configuration', 'jobus'); ?></strong>
                                     <p><?php esc_html_e('Job specifications (salary, experience, job type, etc.) can be configured in the full Settings panel after completing this wizard.', 'jobus'); ?>
                                     </p>
-                                    <a href="<?php echo esc_url(admin_url('edit.php?post_type=jobus_job&page=jobus-settings#tab=job-options/job-specifications')); ?>"
+                                    <a href="<?php echo esc_url($this->get_settings_url('#tab=job-options/job-specifications')); ?>"
                                         target="_blank" class="jbs-info-link">
                                         <?php esc_html_e('View Job Specifications Settings →', 'jobus'); ?>
                                     </a>
@@ -697,7 +697,7 @@ class Onboarding
                             </div>
                         </a>
 
-                        <a href="<?php echo esc_url(admin_url('edit.php?post_type=jobus_job&page=jobus-settings')); ?>"
+                        <a href="<?php echo esc_url($this->get_settings_url()); ?>"
                             class="jbs-next-step-item">
                             <span class="jbs-step-icon">⚙️</span>
                             <div class="jbs-step-info">
@@ -904,5 +904,20 @@ class Onboarding
 		}
 
 		return admin_url('admin.php?page=jobus-pricing');
+	}
+
+	/**
+	 * Get the Jobus settings URL, falling back to Freemius activation when pending.
+	 *
+	 * @param string $hash Optional URL fragment.
+	 * @return string
+	 */
+	private function get_settings_url( string $hash = '' ): string
+	{
+		if ( function_exists( 'jobus_fs' ) && jobus_fs() && jobus_fs()->is_activation_mode() ) {
+			return jobus_fs()->get_activation_url();
+		}
+
+		return admin_url( 'edit.php?post_type=jobus_job&page=jobus-settings' . $hash );
 	}
 }

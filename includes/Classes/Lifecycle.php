@@ -69,9 +69,12 @@ class Lifecycle {
 		$enable_candidate = ! isset( $options['enable_candidate'] ) || $options['enable_candidate'];
 		$enable_company   = ! isset( $options['enable_company'] ) || $options['enable_company'];
 
-		$current_theme       = strtolower( get_template() );
-		$is_jobi_theme       = in_array( $current_theme, [ 'jobi', 'jobi-child' ], true );
-		$has_register_access = $is_jobi_theme || ( function_exists( 'jobus_is_premium' ) && jobus_is_premium() );
+		$current_theme     = strtolower( get_template() );
+		$is_jobi_theme     = in_array( $current_theme, [ 'jobi', 'jobi-child' ], true );
+		$is_premium        = function_exists( 'jobus_is_premium' )
+			? jobus_is_premium()
+			: ( function_exists( 'jobus_fs' ) && jobus_fs() && jobus_fs()->can_use_premium_code() );
+		$has_portal_access = $is_jobi_theme || $is_premium;
 
 		$pages_to_create = [
 			'job_archive' => [
@@ -79,14 +82,17 @@ class Lifecycle {
 				'slug'    => 'jobus-job-archive',
 				'content' => '[jobus_job_archive]',
 			],
-			'dashboard'   => [
+		];
+
+		if ( $has_portal_access ) {
+			$pages_to_create['dashboard'] = [
 				'title'   => esc_html__( 'Dashboard', 'jobus' ),
 				'slug'    => 'jobus-dashboard',
 				'content' => '[jobus_dashboard]',
-			],
-		];
+			];
+		}
 
-		if ( $has_register_access && ( $enable_candidate || $enable_company ) ) {
+		if ( $has_portal_access && ( $enable_candidate || $enable_company ) ) {
 			$pages_to_create['register'] = [
 				'title'   => esc_html__( 'Register Form', 'jobus' ),
 				'slug'    => 'jobus-register',
@@ -94,7 +100,7 @@ class Lifecycle {
 			];
 		}
 
-		if ( $enable_candidate ) {
+		if ( $has_portal_access && $enable_candidate ) {
 			$pages_to_create['candidate_archive'] = [
 				'title'   => esc_html__( 'Candidate Archive', 'jobus' ),
 				'slug'    => 'jobus-candidate-archive',
@@ -102,7 +108,7 @@ class Lifecycle {
 			];
 		}
 
-		if ( $enable_company ) {
+		if ( $has_portal_access && $enable_company ) {
 			$pages_to_create['company_archive'] = [
 				'title'   => esc_html__( 'Company Archive', 'jobus' ),
 				'slug'    => 'jobus-company-archive',

@@ -178,6 +178,18 @@ if ( ! function_exists( 'jobus_render_sidebar_filter_widget' ) ) {
  */
 if ( ! function_exists( 'jobus_render_taxonomy_filter_widget' ) ) {
 	function jobus_render_taxonomy_filter_widget( $taxonomy, $is_last = false ) {
+		if ( empty( $taxonomy ) || ! taxonomy_exists( $taxonomy ) ) {
+			return;
+		}
+
+		$has_terms = get_terms( [
+			'taxonomy' => $taxonomy,
+			'fields'   => 'ids',
+			'number'   => 1,
+		] );
+		if ( is_wp_error( $has_terms ) || empty( $has_terms ) ) {
+			return;
+		}
 	?>
 	<div class="jbs-filter-block jbs-bottom-line">
 		<?php

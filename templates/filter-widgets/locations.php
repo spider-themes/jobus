@@ -9,11 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+if ( empty( $taxonomy ) || ! taxonomy_exists( $taxonomy ) ) {
+	return;
+}
+
 $term_location = get_terms( array(
 	'taxonomy'   => $taxonomy,
 ) );
 
-if ( ! empty( $term_location ) ) {
+if ( ! is_wp_error( $term_location ) && is_array( $term_location ) && ! empty( $term_location ) ) {
 	?>
     <?php
 	$searched_opt = jobus_search_terms( $taxonomy );

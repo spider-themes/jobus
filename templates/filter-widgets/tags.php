@@ -8,11 +8,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+if ( empty( $taxonomy ) || ! taxonomy_exists( $taxonomy ) ) {
+	return;
+}
+
 $term_tags = get_terms( array(
 	'taxonomy' => $taxonomy,
 ) );
 
-if ( ! empty( $term_tags ) ) {
+if ( ! is_wp_error( $term_tags ) && is_array( $term_tags ) && ! empty( $term_tags ) ) {
 	$initial_limit = 6; // Number of tags to show initially
 	$total_tags = count($term_tags);
 

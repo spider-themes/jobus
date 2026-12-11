@@ -42,6 +42,10 @@ class Dashboard {
 	 * @return string Dashboard HTML output.
 	 */
 	public function render_dashboard($atts = [], $content = '', $tag = 'jobus_dashboard'): string {
+		if ( function_exists( 'jobus_unlock_themes' ) && ! jobus_unlock_themes( 'jobi', 'jobi-child' ) ) {
+			return '';
+		}
+
 		if ( ! is_user_logged_in() ) {
 			return Template_Loader::get_template_part( 'dashboard/login-form' );
 		}
